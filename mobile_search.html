@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>코웨이 정수기 검색 (모바일)</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f172a;
+      --panel: #111c34;
+      --border: #1f2a44;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --card: #13203b;
+      --danger: #f97316;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      padding: 20px 18px 60px;
+    }
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .search-bar {
+      display: flex;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.04);
+    }
+    .search-bar input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-size: 16px;
+      outline: none;
+    }
+    .search-bar button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 600;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(56, 189, 248, 0.28);
+    }
+    .search-bar svg {
+      width: 18px;
+      height: 18px;
+    }
+    .hint {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    #results {
+      display: grid;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .card img {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.6);
+      aspect-ratio: 1/1;
+      object-fit: cover;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      line-height: 1.3;
+    }
+    .model {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      font-size: 12px;
+    }
+    .price-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 10px 0;
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+    .price-row span {
+      color: var(--muted);
+      margin-right: 6px;
+      font-weight: 500;
+    }
+    .detail-price {
+      margin-top: 10px;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 18px;
+    }
+    .detail-price .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .detail-price .current {
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .detail-price .original {
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+    .plans {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px dashed rgba(148, 163, 184, 0.16);
+    }
+    .plans h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .plan-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .plan-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .plan-item span:first-child {
+      color: var(--muted);
+    }
+    .plan-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .features {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .features span {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .actions a {
+      text-decoration: none;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .empty {
+      text-align: center;
+      padding: 40px 18px;
+      background: rgba(148, 163, 184, 0.08);
+      border-radius: 16px;
+      border: 1px dashed rgba(148, 163, 184, 0.3);
+      color: var(--muted);
+      font-size: 14px;
+    }
+    @media (max-width: 420px) {
+      .card {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+      .card img {
+        max-width: 160px;
+        justify-self: center;
+      }
+      .actions {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>코웨이 정수기 모델 검색</h1>
+      <div class="search-bar">
+        <input id="searchInput" type="search" inputmode="search" placeholder="모델명·제품명·카테고리 검색" />
+        <button id="searchButton" type="button">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm9.707 13.293-3.387-3.387a1 1 0 1 1 1.414-1.414l3.387 3.387a1 1 0 0 1-1.414 1.414z" fill="currentColor"/>
+          </svg>
+          검색
+        </button>
+      </div>
+      <p class="hint">HTML 안에 저장된 데이터만으로 동작합니다. 상세 페이지 이동은 코웨이 공식 사이트에 연결됩니다.</p>
+    </header>
+
+    <div id="results" role="list"></div>
+  </div>
+
+  <script>
+    // prettier-ignore
+    const PRODUCTS_DATA = [
+  {
+    "prdNo": "1248",
+    "productName": "스위치 정수기",
+    "modelName": "스위치 정수기",
+    "modelNo": "P-2200N",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "113916",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_6238_attimg_org.png?v=161044",
+    "purchase": [
+      "구매",
+      "725,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 18,900원월 15,900원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "1299",
+    "productName": "워터스탠드 플러스",
+    "modelName": "워터스탠드 플러스",
+    "modelNo": "CHP-5730L",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "114001",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_6657_attimg_org.png?v=120905",
+    "purchase": [
+      "구매",
+      "1,700,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 43,000원월 13,450원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "1288",
+    "productName": "아이콘 얼음정수기 맥스",
+    "modelName": "아이콘 얼음정수기 맥스",
+    "modelNo": "CHPI-7420N",
+    "category": "정수기/얼음_탄산 정수기",
+    "productCode": "114010",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_6533_attimg_org.png?v=140818",
+    "purchase": [
+      "구매",
+      "2,770,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 54,900원월 24,450원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ],
+    "detail": {
+      "source": "https://coway-m.com/water-care/?idx=764",
+      "prices": {
+        "current": "48,900원",
+        "original": "53,900원"
+      },
+      "rentalPlans": [
+        { "years": 7, "monthly": "48,900원", "note": "방문관리 월 48,900원" },
+        { "years": 6, "monthly": "50,900원", "note": "방문관리 월 50,900원" },
+        { "years": 5, "monthly": "53,900원", "note": "방문관리 월 53,900원" },
+        { "years": 3, "monthly": "57,900원", "note": "방문관리 월 57,900원" }
+      ],
+      "summary": [
+        "조각얼음",
+        "5℃ 맞춤 온수",
+        "초고온수",
+        "10ml맞춤 용량 추출",
+        "4중 UV살균",
+        "고온살균",
+        "스마트진단",
+        "음성지원",
+        "얼음물",
+        "얼음 원터치 추출",
+        "MY기능",
+        "분리세척"
+      ]
+    }
+  },
+  {
+    "prdNo": "1266",
+    "productName": "아이콘 얼음정수기 미니",
+    "modelName": "아이콘 얼음정수기 미니",
+    "modelNo": "CHPI-7430N",
+    "category": "정수기/얼음_탄산 정수기",
+    "productCode": "114087",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_6399_attimg_org.png?v=290838",
+    "purchase": [
+      "구매",
+      "2,320,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 48,900원월 21,450원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "1272",
+    "productName": "아이콘 얼음정수기 스탠다드",
+    "modelName": "아이콘 얼음정수기 스탠다드",
+    "modelNo": "CPI-7410N",
+    "category": "정수기/얼음_탄산 정수기",
+    "productCode": "114018",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_6474_attimg_org.png?v=081424",
+    "purchase": [
+      "구매",
+      "2,290,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 47,900원월 20,950원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "1253",
+    "productName": "아이콘 프로",
+    "modelName": "아이콘 프로",
+    "modelNo": "CHP-7212N",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "113853",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_6338_attimg_org.png",
+    "purchase": [
+      "구매",
+      "1,400,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 35,900원월 14,450원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "1252",
+    "productName": "엘리트 빌트인 정수기",
+    "modelName": "엘리트 빌트인 정수기",
+    "modelNo": "CHP-1111N",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "113906",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_6303_attimg_org.png?v=081032",
+    "purchase": [
+      "구매",
+      "1,560,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 35,900원월 30,900원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 900원~"
+    ]
+  },
+  {
+    "prdNo": "1220",
+    "productName": "얼음정수기 RO",
+    "modelName": "얼음정수기 RO",
+    "modelNo": "CHPI-7521L",
+    "category": "정수기/얼음_탄산 정수기",
+    "productCode": "113977",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_6062_attimg_org.png?v=091334",
+    "purchase": [
+      "구매",
+      "2,330,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 45,400원월 20,200원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "1148",
+    "productName": "아이콘 얼음정수기 오리지널",
+    "modelName": "아이콘 얼음정수기 오리지널 (냉정)",
+    "modelNo": "CPI-7400N",
+    "category": "정수기/얼음_탄산 정수기",
+    "productCode": "113845",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_5753_attimg_org.png",
+    "purchase": [
+      "구매",
+      "2,170,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 47,400원월 20,700원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "1137",
+    "productName": "워터스탠드 정수기2",
+    "modelName": "워터스탠드 정수기2",
+    "modelNo": "CHP-5711L",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "113790",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_5183_attimg_org.png",
+    "purchase": [
+      "구매",
+      "1,600,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 40,500원월 12,950원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "1055",
+    "productName": "엘리트 정수기",
+    "modelName": "엘리트 정수기(냉정)",
+    "modelNo": "CP-6340L",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "113640",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_4582_attimg_org.png",
+    "purchase": [
+      "구매",
+      "1,200,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 32,900원월 28,900원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "1045",
+    "productName": "프라임 스탠드",
+    "modelName": "프라임 스탠드",
+    "modelNo": "CHP-5720L",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "113541",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_4265_attimg_org.png?v=271947",
+    "purchase": [
+      "구매",
+      "2,040,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 50,900원월 44,900원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 14,900원~"
+    ]
+  },
+  {
+    "prdNo": "1005",
+    "productName": "아이콘 정수기 2",
+    "modelName": "아이콘 정수기 2",
+    "modelNo": "CP-7211N",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "113418",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_5761_attimg_org.png",
+    "purchase": [
+      "구매",
+      "1,140,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 31,400원월 13,200원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "1010",
+    "productName": "프라임 아이스 맥스",
+    "modelName": "프라임 아이스 맥스",
+    "modelNo": "CHPI-5810L",
+    "category": "정수기/스탠드 정수기",
+    "productCode": "113402",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_4102_attimg_org.png?v=281129",
+    "purchase": [
+      "구매",
+      "3,110,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 62,900원월 55,900원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 25,900원~"
+    ]
+  },
+  {
+    "prdNo": "235",
+    "productName": "노블 정수기 RO",
+    "modelName": "노블 정수기 RO",
+    "modelNo": "CP-8310L",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "113382",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_3815_attimg_org.png?v=041327",
+    "purchase": [
+      "구매",
+      "1,440,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 34,400원월 31,400원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 1,400원~"
+    ]
+  },
+  {
+    "prdNo": "233",
+    "productName": "노블 정수기 가로",
+    "modelName": "노블 정수기 가로",
+    "modelNo": "CHP-8210N",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "113362",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_3558_attimg_org.png",
+    "purchase": [
+      "구매",
+      "1,510,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 36,400원월 33,400원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 3,400원~"
+    ]
+  },
+  {
+    "prdNo": "211",
+    "productName": "노블 정수기 세로",
+    "modelName": "노블 세로 정수기",
+    "modelNo": "CP-8200N",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "113334",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_3239_attimg_org.png",
+    "purchase": [
+      "구매",
+      "1,440,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 34,400원월 31,400원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 1,400원~"
+    ]
+  },
+  {
+    "prdNo": "212",
+    "productName": "노블 빌트인 정수기",
+    "modelName": "노블 빌트인 정수기",
+    "modelNo": "CHP-3140N",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "113337",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_3403_attimg_org.png",
+    "purchase": [
+      "구매",
+      "1,700,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 39,400원월 36,400원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 6,400원~"
+    ]
+  },
+  {
+    "prdNo": "231",
+    "productName": "아이콘 스탠드",
+    "modelName": "아이콘 스탠드",
+    "modelNo": "CHP-5610N",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "113326",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_3164_attimg_org.png?v=191416",
+    "purchase": [
+      "구매",
+      "1,580,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 33,900원월 12,950원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "109",
+    "productName": "프라임 베이직",
+    "modelName": "프라임 베이직",
+    "modelNo": "P-6320L",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "113164",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_1984_attimg_org.png",
+    "purchase": [
+      "구매",
+      "770,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 23,900원월 20,900원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "3",
+    "productName": "AIS(아이스) 3.0",
+    "modelName": "AIS(아이스) 3.0",
+    "modelNo": "CPI-7511L",
+    "category": "정수기/얼음_탄산 정수기",
+    "productCode": "113203",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_5788_attimg_org.png",
+    "purchase": [
+      "구매",
+      "2,170,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 43,400원월 19,200원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "87",
+    "productName": "AIS(아이스) 3.0 스파클링",
+    "modelName": "AIS(아이스) 3.0 스파클링",
+    "modelNo": "CPSI-8510L",
+    "category": "정수기/얼음_탄산 정수기",
+    "productCode": "113033",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_5786_attimg_org.png",
+    "purchase": [
+      "구매",
+      "2,380,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 51,900원월 24,450원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "240",
+    "productName": "나노직수 미니",
+    "modelName": "나노직수 미니",
+    "modelNo": "P-350N",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "113361",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_3290_attimg_org.png",
+    "purchase": [
+      "구매",
+      "716,400원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 18,900원월 15,900원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "101",
+    "productName": "RO 직수 스탠드",
+    "modelName": "RO 직수 스탠드",
+    "modelNo": "CHP-5700R",
+    "category": "정수기/스탠드 정수기",
+    "productCode": "112768",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_2139_attimg_org.png",
+    "purchase": [
+      "구매",
+      "2,060,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 52,900원월 51,900원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 21,900원~"
+    ]
+  },
+  {
+    "prdNo": "99",
+    "productName": "빌트인 정수기",
+    "modelName": "빌트인 정수기(일반)",
+    "modelNo": "P-150N",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "112840",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_2136_attimg_org.png",
+    "purchase": [
+      "구매",
+      "740,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 20,800원월 19,800원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "2",
+    "productName": "아이스 스탠드",
+    "modelName": "아이스 스탠드",
+    "modelNo": "CHPI-5801L",
+    "category": "정수기/스탠드 정수기",
+    "productCode": "112751",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_2157_attimg_org.png",
+    "purchase": [
+      "구매",
+      "2,900,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 59,900원월 55,900원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 25,900원~"
+    ]
+  },
+  {
+    "prdNo": "100",
+    "productName": "아이스 스탠드 슬림",
+    "modelName": "아이스 스탠드 슬림",
+    "modelNo": "CHPI-620L",
+    "category": "정수기/스탠드 정수기",
+    "productCode": "112396",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_2142_attimg_org.png",
+    "purchase": [
+      "구매",
+      "2,430,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 52,900원월 48,900원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 18,900원~"
+    ]
+  },
+  {
+    "prdNo": "110",
+    "productName": "프라임 1.0",
+    "modelName": "프라임 1.0",
+    "modelNo": "CHP-264L",
+    "category": "정수기/냉_온_정수기",
+    "productCode": "112415",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_2375_attimg_org.png",
+    "purchase": null,
+    "rental": [
+      "렌탈",
+      "월 32,900원월 28,900원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 0원~"
+    ]
+  },
+  {
+    "prdNo": "104",
+    "productName": "스탠드 정수기",
+    "modelName": "스탠드 정수기",
+    "modelNo": "CHP-700L",
+    "category": "정수기/스탠드 정수기",
+    "productCode": "111146",
+    "image": "https://mall.cowaystatic.com/static/upload/product/product/ID0101_2026_attimg_org.png",
+    "purchase": [
+      "구매",
+      "2,430,000원"
+    ],
+    "rental": [
+      "렌탈",
+      "월 61,100원월 60,100원~"
+    ],
+    "cardBenefit": [
+      "제휴카드 혜택가",
+      "월 30,100원~"
+    ]
+  }
+];
+
+    const PRODUCTS = PRODUCTS_DATA.map(item => ({
+      ...item,
+      searchText: [item.productName, item.modelName, item.modelNo, item.category]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+    }));
+
+    const resultsEl = document.getElementById('results');
+    const inputEl = document.getElementById('searchInput');
+    const buttonEl = document.getElementById('searchButton');
+
+    function normalize(str) {
+      return (str || '').trim().toLowerCase();
+    }
+
+    function prettifyDetail(detail) {
+      if (!detail) return '';
+      return detail
+        .replace(/원(?=월)/g, '원 · ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function render(items) {
+      resultsEl.innerHTML = '';
+      if (!items.length) {
+        const div = document.createElement('div');
+        div.className = 'empty';
+        div.textContent = '검색 결과가 없습니다. 모델명이나 제품명을 다시 입력해 보세요.';
+        resultsEl.appendChild(div);
+        return;
+      }
+
+      for (const product of items) {
+        const article = document.createElement('article');
+        article.className = 'card';
+        article.setAttribute('role', 'listitem');
+
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.src = product.image || 'https://mall.cowaystatic.com/static/front/resources/web/images/common/bg_noimg.png';
+        img.alt = product.productName || product.modelName;
+
+        const body = document.createElement('div');
+
+        const title = document.createElement('h2');
+        title.textContent = product.productName || product.modelName;
+
+        const model = document.createElement('div');
+        model.className = 'model';
+        model.innerHTML = `<span class="pill">${product.modelNo || '모델 정보 없음'}</span> ${product.category || ''}`;
+
+        const priceRow = document.createElement('div');
+        priceRow.className = 'price-row';
+
+        if (product.purchase && product.purchase.length >= 2) {
+          const line = document.createElement('div');
+          line.innerHTML = `<span>${product.purchase[0]}</span>${prettifyDetail(product.purchase[1])}`;
+          priceRow.appendChild(line);
+        }
+
+        if (product.rental && product.rental.length >= 2) {
+          const line = document.createElement('div');
+          line.innerHTML = `<span>${product.rental[0]}</span>${prettifyDetail(product.rental[1])}`;
+          priceRow.appendChild(line);
+        }
+
+        if (product.cardBenefit && product.cardBenefit.length >= 2) {
+          const line = document.createElement('div');
+          line.innerHTML = `<span>${product.cardBenefit[0]}</span>${prettifyDetail(product.cardBenefit[1])}`;
+          priceRow.appendChild(line);
+        }
+
+        body.appendChild(title);
+        body.appendChild(model);
+
+        if (priceRow.children.length) {
+          body.appendChild(priceRow);
+        }
+
+        if (product.detail && product.detail.prices && product.detail.prices.current) {
+          const dPrice = document.createElement('div');
+          dPrice.className = 'detail-price';
+          const label = document.createElement('span');
+          label.className = 'label';
+          label.textContent = '월 렌탈료';
+          const current = document.createElement('span');
+          current.className = 'current';
+          current.textContent = product.detail.prices.current;
+          dPrice.appendChild(label);
+          dPrice.appendChild(current);
+          if (product.detail.prices.original && product.detail.prices.original !== product.detail.prices.current) {
+            const original = document.createElement('span');
+            original.className = 'original';
+            original.textContent = product.detail.prices.original;
+            dPrice.appendChild(original);
+          }
+          body.appendChild(dPrice);
+        }
+
+        if (product.detail && Array.isArray(product.detail.rentalPlans) && product.detail.rentalPlans.length) {
+          const plans = document.createElement('div');
+          plans.className = 'plans';
+          const heading = document.createElement('h3');
+          heading.textContent = '의무기간별 월 렌탈료';
+          plans.appendChild(heading);
+          const list = document.createElement('div');
+          list.className = 'plan-list';
+          product.detail.rentalPlans
+            .slice()
+            .sort((a, b) => (a.years || 0) - (b.years || 0))
+            .forEach(plan => {
+              const row = document.createElement('div');
+              row.className = 'plan-item';
+              const left = document.createElement('span');
+              left.textContent = plan.years ? `${plan.years}년` : plan.note?.slice(0, 6) || '';
+              const right = document.createElement('strong');
+              right.textContent = plan.monthly || plan.note || '';
+              row.appendChild(left);
+              row.appendChild(right);
+              list.appendChild(row);
+              if (plan.note) {
+                const note = document.createElement('div');
+                note.className = 'plan-note';
+                note.textContent = plan.note;
+                list.appendChild(note);
+              }
+            });
+          plans.appendChild(list);
+          body.appendChild(plans);
+        }
+
+        if (product.detail && Array.isArray(product.detail.summary) && product.detail.summary.length) {
+          const features = document.createElement('div');
+          features.className = 'features';
+          product.detail.summary.slice(0, 12).forEach(text => {
+            const tag = document.createElement('span');
+            tag.textContent = text;
+            features.appendChild(tag);
+          });
+          body.appendChild(features);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const link = document.createElement('a');
+        link.href = `https://www.coway.com/product/detail?prdno=${product.prdNo}&optno=1`;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = '상세 보기';
+        actions.appendChild(link);
+
+        if (product.detail && product.detail.source) {
+          const altLink = document.createElement('a');
+          altLink.href = product.detail.source;
+          altLink.target = '_blank';
+          altLink.rel = 'noopener';
+          altLink.textContent = '견적 페이지';
+          actions.appendChild(altLink);
+        }
+
+        body.appendChild(actions);
+
+        article.appendChild(img);
+        article.appendChild(body);
+        resultsEl.appendChild(article);
+      }
+    }
+
+    function search() {
+      const q = normalize(inputEl.value);
+      if (!q) {
+        render(PRODUCTS.slice(0, 10));
+        return;
+      }
+      const matched = PRODUCTS.filter(item => item.searchText.includes(q));
+      render(matched);
+    }
+
+    buttonEl.addEventListener('click', search);
+    inputEl.addEventListener('keydown', evt => {
+      if (evt.key === 'Enter') search();
+    });
+
+    render(PRODUCTS.slice(0, 10));
+  </script>
+</body>
+</html>
